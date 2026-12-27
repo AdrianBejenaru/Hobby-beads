@@ -41,11 +41,28 @@ nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between
 .top p{font-size:18px;margin:16px auto 24px}
 </style>
 <header class="band hero"><div class="in">
-<nav><span class="logo">Atelier de brățări</span><div><a href="#personalizare">Brățara ta</a><a href="#comanda">Coș (<span id="count">0</span>)</a></div></nav>
+<nav><span class="logo">Atelier de brățări</span><div><a href="#gata">Gata făcute</a><a href="#personalizare">Brățara ta</a><a href="#comanda">Coș (<span id="count">0</span>)</a></div></nav>
 <div class="top"><h1>Brățări homemade din mărgele</h1>
 <p>Fiecare brățară e făcută de mână, acasă, după alegerile tale: culori, mărgele, accesorii și mărime.</p>
-<a class="btn" href="#personalizare">Fă-ți brățara</a></div>
+<div class="addrow" style="justify-content:center;margin:0"><a class="btn" href="#gata">Vezi brățările gata făcute</a><a class="btn alt" href="#personalizare">Fă-ți brățara</a></div></div>
 </div></header>
+
+<style>
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:28px 20px;margin-top:24px;padding:0;list-style:none}
+@media(max-width:560px){.shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 14px}}
+.shop li{display:flex;flex-direction:column}
+.shop .ph{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:18px}
+.shop img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:18px;background:var(--soft)}
+.shop h3{font-size:26px;margin-top:10px}.shop p{font-size:14px;line-height:1.4;margin-top:4px}
+.shop .pr{font:700 28px Caveat,cursive;margin:auto 0 8px;padding-top:6px}.shop .btn{width:100%;padding-inline:8px}
+.shop .btn[disabled]{background:var(--soft);border-color:var(--soft);color:var(--ink);cursor:default}
+#zoom{padding:0;border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(92vw,80vh,720px)}#zoom::backdrop{background:#2a1c30cc}
+#zoom img{display:block;width:100%;height:auto}#zoom div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px}
+</style>
+<section class="band" id="gata"><div class="in"><h2>Brățări gata făcute</h2>
+<p style="margin-top:10px">Alege una din poze și pune-o în coș. Îți confirmăm mărimea și dacă mai e disponibilă, pe WhatsApp.</p>
+<ul class="shop" id="shop"></ul></div></section>
+<dialog id="zoom" aria-labelledby="zname"><img id="zimg" alt=""><div><h3 id="zname"></h3><button type="button" class="btn alt" id="zclose">Închide</button></div></dialog>
 
 <style>
 .make{background:var(--mint)}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 56px;align-items:start}
@@ -112,6 +129,25 @@ input,select,textarea{width:100%;min-height:48px;padding:10px 14px;border:2px so
 {
 // ===== DE MODIFICAT: numărul, produsele, culorile și livrarea =====
 const WHATSAPP = ''; // cu prefix, fără + și spații, de ex. 407xxxxxxxx
+// Brățările gata făcute. Când se vinde una, adaugă sold:1. Mărimea: size:'16 cm'.
+const READY = [
+ {id:'unicorn',name:'UNICORN',price:25,d:'Litere pastel, doi unicorni, discuri lila și biluțe aurii.'},
+ {id:'cherry',name:'CHERRY',price:25,d:'Perle roz-piersică, inimioare aurii și discuri roz.'},
+ {id:'toro',name:'TORO',price:25,d:'Inimi mari corai, mărgele roz irizate și inele aurii.'},
+ {id:'sun',name:'SUN',price:22,d:'Litere aurii, perle roz și portocalii, mărgele crem.'},
+ {id:'moon',name:'MOON',price:22,d:'Steluțe argintii, discuri albe și mărgele gri.'},
+ {id:'star',name:'STAR',price:22,d:'Perle turcoaz, steluțe și biluțe argintii.'},
+ {id:'dandy',name:'DANDY',price:25,d:'Litere pastel, mărgele mari colorate, steluțe aurii și pandantiv argintiu.'},
+ {id:'astro',name:'ASTRO',price:25,d:'Steluțe albe, mărgele albastre și gri, perle și două pandantive aurii.'},
+ {id:'shelly',name:'SHELLY',price:22,d:'Inimioare aurii și mărgele crem, corai și mentă.'},
+ {id:'dyle',name:'DYLE',price:25,d:'Doi unicorni, discuri lila, mărgele argintii și o cheiță aurie.'},
+ {id:'groudy',name:'GROUDY',price:22,d:'Mărgele perlate portocalii, inele și inimioare aurii.'},
+ {id:'boho',name:'Boho',price:22,d:'Verde, portocaliu și maro, cu ciucure turcoaz.'},
+ {id:'plaja',name:'Plaja',price:22,d:'Discuri albastre și cărămizii, inimioare aurii și pandantiv auriu.'},
+ {id:'perla-marii',name:'Perla mării',price:15,d:'Mărgele bleu, o perlă mare crem și biluțe aurii.'},
+ {id:'perla-de-menta',name:'Perla de mentă',price:15,d:'Mărgele verde-mentă, o perlă mare crem și biluțe aurii.'},
+ {id:'perla-de-argint',name:'Perla argintie',price:15,d:'Mărgele argintii mate, o perlă mare crem și biluțe aurii.'},
+ {id:'perla-roz',name:'Perla roz',price:15,d:'Mărgele roz, o perlă mare crem și biluțe aurii.'}];
 const NAME = 'Brățară cu mărgele', BASE = 13;
 const ACC = 2, SPECIAL = 2, PERLE = 3; // prețul unui accesoriu, al mărgelelor speciale și al perlelor
 const PALS = [
@@ -454,10 +490,11 @@ $('scost').textContent=`+${SIDE} lei`;$('tcost').textContent=`+${TEXT} lei`;
 $('size').innerHTML=[13,14,15,16,17,18,19,20,21].map(x=>`<option${x===16?' selected':''}>${x} cm</option>`).join('');
 $('ship').innerHTML=SHIP.map((s,i)=>`<option value="${i}">${s.name}, ${s.cost?s.cost+' lei':'gratuit'}</option>`).join('');
 const qty=()=>Math.min(50,Math.max(1,parseInt($('qty').value)||1));
-const unit=x=>BASE+(x.text?TEXT:0)+Math.max(...x.beads.map(b=>by(BEADS,b).cost))+(sideOf(x).length?SIDE:0)+x.acc.reduce((t,a)=>t+by(ACCS,a).cost,0);
+const prod=x=>by(READY,x.prod), title=x=>x.prod?`Brățara ${prod(x).name}`:NAME;
+const unit=x=>x.prod?prod(x).price:BASE+(x.text?TEXT:0)+Math.max(...x.beads.map(b=>by(BEADS,b).cost))+(sideOf(x).length?SIDE:0)+x.acc.reduce((t,a)=>t+by(ACCS,a).cost,0);
 const sub=()=>S.cart.reduce((t,x)=>t+unit(x)*x.q,0), ship=()=>SHIP[$('ship').value];
 const accText=x=>{const n=near(x),o=x.acc.filter(a=>!n.includes(a)),t=l=>l.map(a=>by(ACCS,a).name).join(', ');return x.acc.length?[n.length?`${x.text?'accesorii pe fir, lângă nume':'accesorii pe fir, în față'}: ${t(n)}`:'',o.length?`${n.length?'alte accesorii':'accesorii'}: ${t(o)}`:'']:['fără accesorii']};
-const desc=x=>[`${x.pal.length>1||PALS[x.pal[0]].combo?'culori':'culoare'}: ${x.pal.map(i=>PALS[i].name).join(' + ')}`,`mărgele: ${x.beads.map(b=>by(BEADS,b).name).join(' + ')}`,sideOf(x).length?`lângă nume: ${(l=>l.length>1?`${l[0]} în stânga, ${l[1]} în dreapta`:`${l[0]} de fiecare parte`)(sideOf(x).map(b=>by(SIDES,b).name))}`:'',...accText(x),x.text?`scris pe brățară: ${x.text}, litere ${x.ink||'negre'}`:'fără text',x.size].filter(Boolean).join('; ');
+const desc=x=>x.prod?['gata făcută',prod(x).size||'mărimea de confirmat'].join('; '):[`${x.pal.length>1||PALS[x.pal[0]].combo?'culori':'culoare'}: ${x.pal.map(i=>PALS[i].name).join(' + ')}`,`mărgele: ${x.beads.map(b=>by(BEADS,b).name).join(' + ')}`,sideOf(x).length?`lângă nume: ${(l=>l.length>1?`${l[0]} în stânga, ${l[1]} în dreapta`:`${l[0]} de fiecare parte`)(sideOf(x).map(b=>by(SIDES,b).name))}`:'',...accText(x),x.text?`scris pe brățară: ${x.text}, litere ${x.ink||'negre'}`:'fără text',x.size].filter(Boolean).join('; ');
 const plus=c=>c?` +${c} lei`:'';
 function setMode(m){S.mode=m;const k=S.pal.filter(i=>!PALS[i].combo===(m!=='gata'));S.pal=k.length?(m==='mix'?k:k.slice(0,1)):[m==='gata'?0:1]}
 function pick(){
@@ -477,17 +514,20 @@ function pick(){
 function look(){const t=clean($('txt').value),h=hung(S).length;$('sidebox').hidden=!t;
   $('plhint').textContent=S.place!=='nume'?(t?'Accesoriile atârnă de o parte și de alta a numelui.':'Accesoriile atârnă de brățară.'):!h?'Alege mai sus un accesoriu, ca să apară lângă nume.':(t?'Accesoriile stau pe fir, de o parte și de alta a numelui.':'Scrie un nume mai sus. Până atunci, accesoriile stau pe fir, în față.')+(h>NEAR?` Încap ${NEAR}, restul atârnă.`:'');
   $('thint').textContent=t?`Pe brățară va scrie: ${t}`:'Maximum 15 caractere: litere, cifre, spații.';$('preview').innerHTML=draw({...S,text:t});$('preview').setAttribute('aria-label','Exemplu desenat: '+desc({...S,text:t,size:$('size').value}));$('price').textContent=unit({...S,text:t})*qty()+' lei'}
+function shop(){
+  $('shop').innerHTML=READY.map(p=>{const on=S.cart.some(x=>x.prod===p.id);return `<li><button type="button" class="ph" data-z="${p.id}" aria-label="Mărește poza: ${p.name}"><img src="poze/${p.id}.jpg" width="900" height="900" loading="lazy" alt="Brățara ${p.name}"></button><h3>${p.name}</h3><p>${p.d}${p.size?` Mărime: ${p.size}.`:''}</p><div class="pr">${p.price} lei</div><button type="button" class="btn" id="g-${p.id}" data-g="${p.id}"${on||p.sold?' disabled':''}>${p.sold?'Vândută':on?'E în coș':'Adaugă în coș'}</button></li>`}).join('')}
 function cart(){
+  shop();
   $('count').textContent=S.cart.reduce((t,x)=>t+x.q,0);
   $('addrbox').hidden=!ship().cost;
   document.querySelector('[for=addr]').textContent=ship().name==='Easybox'?'Localitatea și easybox-ul dorit':'Adresa completă';
-  $('cart').innerHTML=S.cart.length?S.cart.map((x,i)=>`<div class="row"><div><b>${x.q} × ${NAME}</b><small>${esc(desc(x))}</small><button data-del="${i}" aria-label="Șterge ${NAME}">Șterge</button></div><b>${unit(x)*x.q} lei</b></div>`).join('')+
+  $('cart').innerHTML=S.cart.length?S.cart.map((x,i)=>`<div class="row"><div><b>${x.q} × ${title(x)}</b><small>${esc(desc(x))}</small><button data-del="${i}" aria-label="Șterge ${title(x)}">Șterge</button></div><b>${unit(x)*x.q} lei</b></div>`).join('')+
    `<div class="sum"><span>Livrare</span><span>${ship().cost?ship().cost+' lei':'Gratuit'}</span></div><div class="sum tot"><span>Total</span><span>${sub()+ship().cost} lei</span></div>`
-   :'<div class="empty"><p>Coșul e gol. Alege opțiunile și adaugă prima brățară.</p></div>';
+   :'<div class="empty"><p>Coșul e gol. Alege o brățară gata făcută sau fă-ți una după gustul tău.</p></div>';
   link()}
 function message(){
   const v=i=>$(i).value.trim();
-  return ['Bună! Aș vrea să comand:',...S.cart.map(x=>`• ${x.q} × ${NAME} (${desc(x)}) = ${unit(x)*x.q} lei`),'',
+  return ['Bună! Aș vrea să comand:',...S.cart.map(x=>`• ${x.q} × ${title(x)} (${desc(x)}) = ${unit(x)*x.q} lei`),'',
    `Livrare: ${ship().name}, ${ship().cost} lei`,`Total: ${sub()+ship().cost} lei`,`Plată: ${v('pay')}`,'',`Nume: ${v('name')}`,`Telefon: ${v('phone')}`,
    ship().cost?`Adresă: ${v('addr')}`:'',v('note')?`Mesaj: ${v('note')}`:''].filter((l,i,a)=>l||a[i-1]).join('\n').trim()}
 function link(){$('send').href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message())}`}
@@ -510,6 +550,10 @@ $('add').onclick=()=>{
   const x={pal:[...S.pal],beads:[...S.beads],side:text?[...S.side]:[],ink:text?S.ink:'negre',place:hung(S).length?S.place:'atarna',acc:[...S.acc],size:$('size').value,text,q:qty()},key=y=>JSON.stringify([y.pal,y.beads,y.side||[],y.ink||'negre',y.place,y.acc,y.size,y.text]),same=S.cart.find(y=>key(y)===key(x));
   same?same.q+=x.q:S.cart.push(x);$('qty').value=1;look();cart();save();$('err').textContent='';
   $('said').innerHTML='Am adăugat brățara. <a href="#comanda" style="color:inherit">Vezi coșul</a>'};
+$('shop').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {g,z}=b.dataset;
+  if(g&&!S.cart.some(x=>x.prod===g)){S.cart.push({prod:g,q:1});cart();save();$('err').textContent=''}
+  if(z){const p=by(READY,z);$('zimg').src=`poze/${z}.jpg`;$('zimg').alt=`Brățara ${p.name}`;$('zname').textContent=p.name;$('zoom').showModal()}};
+$('zclose').onclick=()=>$('zoom').close();$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()};
 $('cart').onclick=e=>{const b=e.target.closest('[data-del]');if(b){S.cart.splice(+b.dataset.del,1);cart();save()}};
 $('ship').onchange=cart;$('form').oninput=link;$('form').onsubmit=e=>e.preventDefault();
 $('send').onclick=e=>{link();if(!ok())e.preventDefault()};
@@ -522,8 +566,9 @@ function start(d){
   try{S.cart=JSON.parse(localStorage.getItem('bratari-cos'))||[]}catch{}
   if(d?.S){S=d.S;F.forEach(i=>{if(d.f?.[i]!=null)$(i).value=d.f[i]})}
   // Coșurile salvate în versiunea veche, cu modele, trec pe opțiunile noi.
-  S.cart=S.cart.filter(x=>x.id!=='snur').map(x=>x.bead||x.beads?x:{pal:x.pal,bead:x.id==='perle'?'perle':'rotunde',acc:x.id==='inima'?['inima']:[],size:x.size,text:x.text||'',q:x.q}).map(x=>({...x,acc:x.acc.filter(a=>by(ACCS,a))})).map(x=>({...x,pal:arr(x.pal),beads:beadsOf(x),place:x.place||'atarna'})).filter(x=>x.pal.length&&x.beads.length);
-  S={cart:S.cart,mode:'una',pal:arr(S.pal).length?arr(S.pal):[1],beads:beadsOf(S).length?beadsOf(S):['rotunde'],side:(S.side||[]).filter(b=>by(SIDES,b)),ink:S.ink||'negre',place:S.place||'atarna',acc:(S.acc||[]).filter(a=>by(ACCS,a))};
+  const ready=S.cart.filter(x=>x.prod&&prod(x)&&!prod(x).sold);
+  S.cart=S.cart.filter(x=>!x.prod&&x.id!=='snur').map(x=>x.bead||x.beads?x:{pal:x.pal,bead:x.id==='perle'?'perle':'rotunde',acc:x.id==='inima'?['inima']:[],size:x.size,text:x.text||'',q:x.q}).map(x=>({...x,acc:x.acc.filter(a=>by(ACCS,a))})).map(x=>({...x,pal:arr(x.pal),beads:beadsOf(x),place:x.place||'atarna'})).filter(x=>x.pal.length&&x.beads.length);
+  S={cart:[...ready,...S.cart],mode:'una',pal:arr(S.pal).length?arr(S.pal):[1],beads:beadsOf(S).length?beadsOf(S):['rotunde'],side:(S.side||[]).filter(b=>by(SIDES,b)),ink:S.ink||'negre',place:S.place||'atarna',acc:(S.acc||[]).filter(a=>by(ACCS,a))};
   setMode(d?.S?.mode||(S.pal.length>1?'mix':PALS[S.pal[0]].combo?'gata':'una'));
   pick();cart()}
 const hot=window.claude?.hot;
